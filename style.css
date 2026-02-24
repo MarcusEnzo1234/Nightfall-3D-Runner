@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Nightfall 3D Runner (Horror Survival)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gl" aria-label="Nightfall 3D Runner canvas"></canvas>
+
+    <!-- Overlays for atmosphere -->
+    <div id="darkness"></div>
+    <div id="vignette"></div>
+    <div id="shake"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hudTop">
+        <div class="pill">
+          <span class="label">Score</span>
+          <span id="score">0</span>
+        </div>
+        <div class="pill">
+          <span class="label">Coins</span>
+          <span id="coins">0</span>
+        </div>
+        <div class="pill">
+          <span class="label">Best</span>
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <div class="hudBars">
+        <div class="barRow">
+          <div class="barLabel">Stamina</div>
+          <div class="bar"><div id="staminaFill" class="fill"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barLabel">Battery</div>
+          <div class="bar"><div id="batteryFill" class="fill"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barLabel">Zombie</div>
+          <div class="bar danger"><div id="zombieFill" class="fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hudBottom">
+        <div id="hint" class="hint">A/D or ◀▶ = Move • Shift = Sprint • F = Flashlight</div>
+      </div>
+    </div>
+
+    <!-- Mobile Controls -->
+    <div id="mobileControls" class="hidden">
+      <button id="btnLeft" class="mBtn" aria-label="Move left">◀</button>
+      <button id="btnRight" class="mBtn" aria-label="Move right">▶</button>
+      <button id="btnSprint" class="mBtn wide" aria-label="Sprint">SPRINT</button>
+      <button id="btnFlash" class="mBtn wide" aria-label="Flashlight">FLASH</button>
+    </div>
+
+    <!-- Menu -->
+    <div id="menu" class="screen">
+      <div class="panel">
+        <div class="titleWrap">
+          <div class="eyebrow">Horror Survival • 3D Endless Runner</div>
+          <h1>Nightfall 3D Runner<br><span class="sub">(Horror Survival)</span></h1>
+          <div class="tagline">Run. Manage stamina. Keep the light. Don’t let it catch you.</div>
+        </div>
+
+        <div class="btnGrid">
+          <button id="startBtn" class="btn primary">Start</button>
+          <button id="optionsBtn" class="btn">Options</button>
+          <button id="creditsBtn" class="btn">Credits</button>
+        </div>
+
+        <div class="fineprint">
+          Desktop: A/D or Arrow Keys • Shift • F<br/>
+          Mobile: On-screen controls
+        </div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div id="options" class="screen hidden">
+      <div class="panel">
+        <h2>Options</h2>
+
+        <div class="optRow">
+          <label for="vol">Volume</label>
+          <input id="vol" type="range" min="0" max="1" step="0.01" />
+          <span id="volVal" class="optVal"></span>
+        </div>
+
+        <div class="optRow">
+          <label for="sens">Sensitivity</label>
+          <input id="sens" type="range" min="0.6" max="2.5" step="0.01" />
+          <span id="sensVal" class="optVal"></span>
+        </div>
+
+        <div class="optRow">
+          <label for="laneMode">Lane Mode</label>
+          <select id="laneMode">
+            <option value="lanes">3 Lanes (Recommended)</option>
+            <option value="free">Free Move (Within Bounds)</option>
+          </select>
+        </div>
+
+        <div class="optRow">
+          <label for="dayNight">Day / Night</label>
+          <select id="dayNight">
+            <option value="night">Night (Foggy + Flashlight Important)</option>
+            <option value="day">Day (Clearer, Zombie Faster)</option>
+          </select>
+        </div>
+
+        <div class="optRow">
+          <label for="fog">Graphics</label>
+          <select id="fog">
+            <option value="high">Fog High</option>
+            <option value="low">Fog Low</option>
+          </select>
+        </div>
+
+        <div class="btnRow">
+          <button id="optBack" class="btn">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Credits -->
+    <div id="credits" class="screen hidden">
+      <div class="panel">
+        <h2>Credits</h2>
+        <p class="creditsText">
+          Nightfall 3D Runner (Horror Survival)<br/>
+          Built with pure WebGL + JavaScript (no libraries).<br/><br/>
+          GameMaker: You
+        </p>
+        <div class="btnRow">
+          <button id="credBack" class="btn">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="gameover" class="screen hidden">
+      <div class="panel">
+        <h2>Game Over</h2>
+        <p class="goText">
+          Score: <span id="goScore">0</span><br/>
+          Best: <span id="goBest">0</span>
+        </p>
+        <div class="btnGrid">
+          <button id="restartBtn" class="btn primary">Restart</button>
+          <button id="menuBtn" class="btn">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jumpscare -->
+    <div id="jumpscare" class="hidden">
+      <div class="jsFace">
+        <div class="jsEyes"></div>
+        <div class="jsMouth"></div>
+      </div>
+      <div class="jsText">RUN</div>
+    </div>
+
+    <!-- Audio (sources created in JS as data URIs; no missing files) -->
+    <audio id="sfxFoot" preload="auto"></audio>
+    <audio id="sfxGrowl" preload="auto" loop></audio>
+    <audio id="sfxPickup" preload="auto"></audio>
+    <audio id="sfxJump" preload="auto"></audio>
+    <audio id="sfxBreath" preload="auto"></audio>
+    <audio id="sfxHeart" preload="auto" loop></audio>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
